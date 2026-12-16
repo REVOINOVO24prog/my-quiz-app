@@ -1,287 +1,1370 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Section {{ section_id }} - Quiz</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #0d0d0d; color: #fff; margin: 0; padding: 20px; }
-        
-        .quiz-container {
-            display: grid;
-            grid-template-columns: 1fr 120px;
-            gap: 20px;
-            max-width: 1100px;
-            margin: auto;
-            background: #151515;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section {{ section_id }} - Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       CSS CUSTOM PROPERTIES — DAY MODE & NIGHT MODE TOKENS
+       ========================================================================== */
+    :root {
+      --bg-base: #ffffff;
+      --bg-wave-1: #b938f5;
+      --bg-wave-2: #ce66ff;
+      --bg-wave-3: #e3a3ff;
+      --bg-ray: rgba(255, 255, 255, 0.22);
 
-        .header-bar {
-            grid-column: span 2;
-            background: #000;
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-        }
+      --glass-outer-bg: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(220, 175, 255, 0.14) 100%
+      );
+      --glass-panel-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(255, 255, 255, 0.20) 100%
+      );
+      --glass-pill-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.10) 52%,
+        rgba(255, 255, 255, 0.24) 100%
+      );
+      --glass-border-light: rgba(255, 255, 255, 0.78);
+      --glass-border-subtle: rgba(110, 75, 135, 0.38);
+      --glass-inner-top: rgba(255, 255, 255, 0.88);
+      --glass-inner-bottom: rgba(88, 46, 125, 0.28);
+      --glass-outer-shadow: 0 18px 42px rgba(96, 28, 148, 0.22), 0 4px 14px rgba(0, 0, 0, 0.08);
+      --glass-blur: 0px;
 
-        .content-area {
-            display: flex;
-            gap: 15px;
-            min-height: 380px;
-        }
+      --status-a-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.16));
+      --status-r-bg: linear-gradient(180deg, rgba(164, 224, 200, 0.36), rgba(140, 208, 182, 0.22));
+      --status-w-bg: linear-gradient(180deg, rgba(235, 184, 178, 0.36), rgba(220, 162, 156, 0.22));
+      --status-n-bg: linear-gradient(180deg, rgba(176, 198, 170, 0.40), rgba(154, 180, 148, 0.26));
 
-        .left-pane { flex: 1; display: flex; flex-direction: column; gap: 15px; }
-        .table-pane {
-            flex: 1;
-            background: #000;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 10px;
-            overflow-y: auto;
-            max-height: 400px;
-            font-family: monospace;
-            display: none;
-        }
+      --text-primary: #ffffff;
+      --text-shadow: 0 1px 4px rgba(72, 22, 114, 0.42);
+      --timer-glow: 0 0 12px rgba(196, 56, 255, 0.92), 0 0 4px rgba(255, 255, 255, 0.85);
+      --ripple-core: rgba(255, 255, 255, 0.95);
+      --ripple-ring: rgba(214, 112, 255, 0.85);
+      --floral-opacity: 0.96;
+    }
 
-        .question-box {
-            background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
-            padding: 15px;
-            border-radius: 8px;
-            min-height: 80px;
-            font-size: 16px;
-        }
+    body.dark-mode {
+      --bg-base: #090414;
+      --bg-wave-1: #2a0a4e;
+      --bg-wave-2: #3d1170;
+      --bg-wave-3: #1b0636;
+      --bg-ray: rgba(168, 85, 247, 0.11);
 
-        .options-container {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 250px;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
+      --glass-outer-bg: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(38, 16, 72, 0.26) 50%,
+        rgba(148, 64, 235, 0.14) 100%
+      );
+      --glass-panel-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(34, 14, 64, 0.24) 50%,
+        rgba(255, 255, 255, 0.11) 100%
+      );
+      --glass-pill-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(32, 12, 60, 0.26) 52%,
+        rgba(255, 255, 255, 0.13) 100%
+      );
+      --glass-border-light: rgba(235, 210, 255, 0.56);
+      --glass-border-subtle: rgba(182, 122, 255, 0.34);
+      --glass-inner-top: rgba(255, 255, 255, 0.62);
+      --glass-inner-bottom: rgba(6, 2, 16, 0.65);
+      --glass-outer-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(142, 45, 226, 0.22);
 
-        .option-btn {
-            background: linear-gradient(180deg, #333, #1f1f1f);
-            border: 1px solid #444;
-            border-radius: 25px;
-            padding: 12px 20px;
-            color: #fff;
-            text-align: left;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            transition: all 0.2s;
-        }
+      --status-a-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      --status-r-bg: linear-gradient(180deg, rgba(72, 188, 148, 0.30), rgba(42, 138, 106, 0.18));
+      --status-w-bg: linear-gradient(180deg, rgba(214, 112, 118, 0.30), rgba(164, 72, 82, 0.18));
+      --status-n-bg: linear-gradient(180deg, rgba(128, 162, 122, 0.30), rgba(86, 118, 82, 0.18));
 
-        .option-btn .radio-dot {
-            width: 12px; height: 12px; border-radius: 50%; border: 2px solid #aaa;
-        }
+      --text-primary: #f8f2ff;
+      --text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      --timer-glow: 0 0 16px rgba(208, 82, 255, 1), 0 0 6px rgba(255, 255, 255, 0.9);
+      --ripple-core: rgba(244, 216, 255, 0.98);
+      --ripple-ring: rgba(192, 84, 255, 0.92);
+      --floral-opacity: 0.86;
+    }
 
-        .option-btn.correct {
-            background: #004d40 !important;
-            border-color: #00e676 !important;
-            box-shadow: 0 0 12px #00e676;
-        }
-        .option-btn.correct .radio-dot { background: #00e676; border-color: #00e676; }
+    /* ==========================================================================
+       RESET & FULL-VIEWPORT CANVAS STAGE
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .option-btn.wrong {
-            background: #4a0000 !important;
-            border-color: #ff1744 !important;
-            box-shadow: 0 0 12px #ff1744;
-        }
-        .option-btn.wrong .radio-dot { background: #ff1744; border-color: #ff1744; }
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: hidden;
+    }
 
-        .sidebar { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-        .stats-box {
-            background: #000;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 10px 15px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .stat-row { display: flex; justify-content: space-between; margin: 8px 0; font-weight: bold; }
-        .stat-val { background: #222; padding: 2px 8px; border-radius: 4px; border: 1px solid #444; }
+    /* ==========================================================================
+       ILLUSTRATED PURPLE & WHITE FLORAL BACKGROUND LAYER
+       ========================================================================== */
+    .floral-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-        .action-btn {
-            width: 100%;
-            padding: 12px 0;
-            border: none;
-            border-radius: 20px;
-            color: #000;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(0,229,255,0.4);
-            background: #00e5ff;
-        }
-        .action-btn:hover { opacity: 0.9; }
-        .action-btn.done { background: #00e5ff; }
-        .action-btn.nav { background: #80d8ff; }
-    </style>
+    .floral-backdrop svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: var(--floral-opacity);
+      transition: opacity 0.65s ease, filter 0.65s ease;
+    }
+
+    body.dark-mode .floral-backdrop svg {
+      filter: brightness(0.68) contrast(1.18) saturate(1.22);
+    }
+
+    /* ==========================================================================
+       WIND-BLOWN FALLING PURPLE CIRCULAR FLOWERS CANVAS
+       ========================================================================== */
+    #flower-wind-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT WRAPPER & GLASSMORPHISM PANELS
+       ========================================================================== */
+    .stage-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(14px, 2.6vh, 30px) clamp(16px, 3.6vw, 54px) clamp(12px, 2vh, 22px);
+      gap: clamp(10px, 1.8vh, 18px);
+    }
+
+    .outer-glass-frame {
+      width: 100%;
+      max-width: 1460px;
+      flex: 1;
+      min-height: 540px;
+      border-radius: 26px;
+      padding: clamp(14px, 2.2vh, 24px) clamp(14px, 2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.8vh, 18px);
+
+      background: var(--glass-outer-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+      border: 1.5px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        inset 2px 0 4px rgba(255, 255, 255, 0.45),
+        var(--glass-outer-shadow);
+      transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .top-section-bar {
+      width: 100%;
+      border-radius: 16px;
+      padding: clamp(10px, 1.4vh, 14px) clamp(16px, 2vw, 24px) clamp(11px, 1.5vh, 15px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      background: var(--glass-panel-bg);
+      backdrop-filter: blur(2px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      border: 1.25px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2px 2px var(--glass-inner-top),
+        inset 0 -2px 5px var(--glass-inner-bottom),
+        0 6px 16px rgba(72, 24, 118, 0.12);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1rem, 1.65vw, 1.38rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+      line-height: 1.1;
+    }
+
+    .q-counter-badge {
+      font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      padding: 1.5px;
+      background: rgba(74, 108, 68, 0.34);
+      border: 1px solid rgba(92, 134, 82, 0.55);
+      box-shadow:
+        inset 0 1.5px 3px rgba(24, 42, 20, 0.45),
+        0 1px 1px rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      background: linear-gradient(
+        180deg,
+        #eb9dff 0%,
+        #c138ff 45%,
+        #9814e8 100%
+      );
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.85),
+        var(--timer-glow);
+      will-change: width;
+    }
+
+    .workspace-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(135px, 15vw, 210px);
+      gap: clamp(12px, 1.8vw, 22px);
+      min-height: 0;
+    }
+
+    .content-area {
+      display: flex;
+      gap: 15px;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .left-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.55vh, 16px);
+      min-height: 0;
+    }
+
+    .table-pane {
+      flex: 0.85;
+      min-width: 240px;
+      max-height: 440px;
+      border-radius: 18px;
+      padding: 14px;
+      overflow-y: auto;
+      display: none;
+      font-family: monospace;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+      background: var(--glass-panel-bg);
+      border: 1.3px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2.5px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 6px 18px rgba(74, 22, 116, 0.12);
+    }
+
+    .question-glass-box {
+      min-height: 88px;
+      border-radius: 18px;
+      padding: clamp(14px, 2vh, 22px);
+      display: flex;
+      align-items: center;
+      font-size: clamp(0.98rem, 1.25vw, 1.15rem);
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+
+      background: var(--glass-panel-bg);
+      backdrop-filter: blur(0px) saturate(128%);
+      -webkit-backdrop-filter: blur(0px) saturate(128%);
+      border: 1.3px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2.5px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 6px 18px rgba(74, 22, 116, 0.10);
+      transition: transform 0.22s ease, box-shadow 0.25s ease;
+    }
+
+    .options-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(9px, 1.35vh, 14px);
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .option-pill-bar {
+      min-height: 46px;
+      width: 100%;
+      border-radius: 999px;
+      padding: 10px clamp(20px, 2.5vw, 32px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+      font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+      font-weight: 600;
+
+      background: var(--glass-pill-bg);
+      backdrop-filter: blur(0px) saturate(130%);
+      -webkit-backdrop-filter: blur(0px) saturate(130%);
+      border: 1.35px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2.5px 3px var(--glass-inner-top),
+        inset 0 -3.5px 6px var(--glass-inner-bottom),
+        0 5px 14px rgba(74, 22, 116, 0.11);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .option-pill-bar .radio-dot {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-pill-bar:hover {
+      transform: translateY(-1.5px);
+      border-color: rgba(255, 255, 255, 0.96);
+      box-shadow:
+        inset 0 3px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -3.5px 7px var(--glass-inner-bottom),
+        0 8px 20px rgba(146, 48, 224, 0.22);
+    }
+
+    .option-pill-bar.correct {
+      background: linear-gradient(180deg, rgba(0, 230, 118, 0.36), rgba(0, 77, 64, 0.55)) !important;
+      border-color: #00e676 !important;
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.65);
+    }
+
+    .option-pill-bar.correct .radio-dot {
+      background: #00e676;
+      border-color: #00e676;
+    }
+
+    .option-pill-bar.wrong {
+      background: linear-gradient(180deg, rgba(255, 23, 68, 0.36), rgba(74, 0, 0, 0.55)) !important;
+      border-color: #ff1744 !important;
+      box-shadow: 0 0 14px rgba(255, 23, 68, 0.65);
+    }
+
+    .option-pill-bar.wrong .radio-dot {
+      background: #ff1744;
+      border-color: #ff1744;
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: A/R/W/N STATS + CIRCULAR ARROWS + DONE BUTTON
+       ========================================================================== */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(10px, 1.5vh, 16px);
+      min-height: 0;
+    }
+
+    .status-stack-card {
+      width: 100%;
+      flex: 1.65;
+      min-height: 176px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1.35px solid var(--glass-border-light);
+      box-shadow:
+        inset 0 2px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 8px 20px rgba(74, 22, 116, 0.14);
+    }
+
+    .status-segment {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 1.6vw, 20px);
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      text-shadow: var(--text-shadow);
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 3px rgba(56, 32, 78, 0.22);
+    }
+
+    .status-segment:not(:last-child) {
+      border-bottom: 1px solid rgba(92, 64, 112, 0.32);
+    }
+
+    .stat-val {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 0.95rem;
+    }
+
+    .status-segment.seg-a { background: var(--status-a-bg); }
+    .status-segment.seg-r { background: var(--status-r-bg); }
+    .status-segment.seg-w { background: var(--status-w-bg); }
+    .status-segment.seg-n { background: var(--status-n-bg); }
+
+    .nav-arrows-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(10px, 1.3vw, 16px);
+      padding: 2px 0;
+    }
+
+    .circle-glass-btn {
+      width: clamp(48px, 4.8vw, 66px);
+      height: clamp(48px, 4.8vw, 66px);
+      border-radius: 50%;
+      border: 1.4px solid var(--glass-border-light);
+      background: radial-gradient(
+        circle at 32% 28%,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.14) 55%,
+        rgba(146, 86, 206, 0.22) 100%
+      );
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      box-shadow:
+        inset 0 2.5px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 6px 16px rgba(74, 22, 116, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .circle-glass-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        inset 0 3px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 10px 22px rgba(154, 52, 235, 0.28);
+    }
+
+    .circle-glass-btn:active {
+      transform: scale(0.94);
+    }
+
+    .circle-glass-btn svg {
+      width: 44%;
+      height: 44%;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      filter: drop-shadow(0 1px 2px rgba(64, 18, 102, 0.45));
+    }
+
+    .complete-glass-btn {
+      width: 100%;
+      height: clamp(46px, 5.4vh, 58px);
+      border-radius: 999px;
+      border: 1.4px solid var(--glass-border-light);
+      background: radial-gradient(
+        ellipse at 50% 25%,
+        rgba(255, 255, 255, 0.38) 0%,
+        rgba(255, 255, 255, 0.12) 55%,
+        rgba(148, 72, 214, 0.24) 100%
+      );
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      box-shadow:
+        inset 0 2.5px 3px var(--glass-inner-top),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 6px 16px rgba(74, 22, 116, 0.18);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(0.78rem, 1.05vw, 0.98rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-shadow: var(--text-shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .complete-glass-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 3px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px var(--glass-inner-bottom),
+        0 10px 24px rgba(162, 54, 242, 0.32);
+    }
+
+    .complete-glass-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       BOTTOM-LEFT DAY / NIGHT MODE PILL TOGGLE SWITCH
+       ========================================================================== */
+    .bottom-controls-bar {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 4px;
+    }
+
+    .theme-pill-switch {
+      position: relative;
+      width: clamp(164px, 14.5vw, 215px);
+      height: clamp(44px, 5.2vh, 54px);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      box-shadow:
+        inset 0 3px 8px rgba(34, 8, 58, 0.55),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.45),
+        0 8px 20px rgba(78, 22, 128, 0.28);
+      background:
+        radial-gradient(ellipse at 70% 35%, rgba(232, 174, 255, 0.65) 0%, transparent 55%),
+        radial-gradient(ellipse at 35% 75%, rgba(62, 18, 98, 0.85) 0%, transparent 65%),
+        linear-gradient(125deg, #4b1d70 0%, #8b47b8 38%, #592382 68%, #9b59c9 100%);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .theme-pill-switch::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background:
+        repeating-radial-gradient(
+          circle at 85% 120%,
+          rgba(255, 232, 255, 0.22) 0px,
+          rgba(255, 232, 255, 0.22) 4px,
+          rgba(42, 10, 68, 0.28) 5px,
+          rgba(42, 10, 68, 0.28) 11px
+        );
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    body.dark-mode .theme-pill-switch {
+      border-color: rgba(206, 148, 255, 0.75);
+      background:
+        radial-gradient(ellipse at 25% 40%, rgba(124, 58, 237, 0.55) 0%, transparent 60%),
+        linear-gradient(125deg, #0d051d 0%, #240c46 50%, #120626 100%);
+      box-shadow:
+        inset 0 3px 9px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(162, 68, 255, 0.45);
+    }
+
+    .theme-switch-thumb {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 30%,
+        #d668ff 0%,
+        #b02cf2 58%,
+        #8a14cc 100%
+      );
+      border: 1.6px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.88),
+        inset 0 -3px 5px rgba(78, 10, 126, 0.55),
+        0 3px 10px rgba(42, 6, 72, 0.48);
+      transform: translateX(0);
+      transition: transform 0.48s cubic-bezier(0.34, 1.36, 0.64, 1), background 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    body.dark-mode .theme-switch-thumb {
+      transform: translateX(calc(clamp(164px, 14.5vw, 215px) - clamp(44px, 5.2vh, 54px)));
+      background: radial-gradient(
+        circle at 35% 30%,
+        #6d28d9 0%,
+        #3b0764 65%,
+        #1e0338 100%
+      );
+      border-color: rgba(232, 196, 255, 0.9);
+      box-shadow:
+        inset 0 2px 3px rgba(236, 204, 255, 0.75),
+        0 0 14px rgba(188, 92, 255, 0.85);
+    }
+
+    .theme-switch-label {
+      position: absolute;
+      z-index: 1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 3px rgba(20, 4, 36, 0.85);
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .label-day { right: 18px; opacity: 0.92; }
+    .label-night { left: 16px; opacity: 0; }
+    body.dark-mode .label-day { opacity: 0; }
+    body.dark-mode .label-night { opacity: 0.95; }
+
+    /* ==========================================================================
+       GLOBAL WATER-DROP RIPPLE OVERLAY
+       ========================================================================== */
+    .water-ripple-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .water-drop-wave {
+      position: absolute;
+      border-radius: 20%;
+      transform: translate(-50%, -50%) scale(0.05);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: waterWaveExpand 1s cubic-bezier(0.14, 0.78, 0.28, 1) forwards;
+    }
+
+    .water-drop-wave::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid var(--ripple-core);
+      box-shadow:
+        0 0 14px var(--ripple-ring),
+        inset 0 0 12px var(--ripple-ring),
+        0 0 26px rgba(255, 255, 255, 0.65);
+    }
+
+    .water-drop-wave::after {
+      content: '';
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 1.8px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 10px var(--ripple-ring);
+      animation: innerEchoPulse 1.15s cubic-bezier(0.16, 0.82, 0.3, 1) forwards;
+    }
+
+    @keyframes waterWaveExpand {
+      0% { width: 24px; height: 24px; opacity: 1; transform: translate(-50%, -50%) scale(0.18); }
+      35% { opacity: 0.88; }
+      100% { width: 310px; height: 310px; opacity: 0; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes innerEchoPulse {
+      0% { transform: scale(0.3); opacity: 0.95; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADAPTATIONS
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .content-area {
+        flex-direction: column;
+      }
+      .table-pane {
+        max-height: 220px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+      }
+
+      .right-column {
+        flex-direction: row;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .status-stack-card {
+        flex: 1 1 100%;
+        min-height: 50px;
+        flex-direction: row;
+      }
+
+      .status-segment {
+        justify-content: center;
+        gap: 6px;
+        padding: 0 8px;
+      }
+
+      .status-segment:not(:last-child) {
+        border-bottom: none;
+        border-right: 1px solid rgba(92, 64, 112, 0.32);
+      }
+
+      .nav-arrows-row {
+        width: auto;
+        gap: 8px;
+      }
+
+      .circle-glass-btn {
+        width: 46px;
+        height: 46px;
+      }
+
+      .complete-glass-btn {
+        flex: 1;
+        min-width: 120px;
+        height: 46px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<!-- Hidden JSON script tag prevents VS Code JS syntax errors -->
-<script id="questions-data" type="application/json">
+  <script id="questions-data" type="application/json">
     {{ questions|tojson }}
-</script>
+  </script>
 
-<div class="quiz-container">
-    <div class="header-bar">
-        <span>Section {{ section_id }}</span>
-        <span id="q-number-title">Question 1</span>
-    </div>
+  <div class="floral-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="purpleWaveMain" x1="0%" y1="15%" x2="88%" y2="95%">
+          <stop offset="0%" stop-color="#c348f8" />
+          <stop offset="48%" stop-color="#b634f2" />
+          <stop offset="100%" stop-color="#9e1ee0" />
+        </linearGradient>
+        <linearGradient id="purpleWaveMid" x1="0%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stop-color="#d87bff" stop-opacity="0.72" />
+          <stop offset="65%" stop-color="#ba3cf5" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#a221e3" stop-opacity="0.9" />
+        </linearGradient>
+        <linearGradient id="purpleWaveSoft" x1="0%" y1="0%" x2="70%" y2="90%">
+          <stop offset="0%" stop-color="#e7a8ff" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#c954fa" stop-opacity="0.65" />
+        </linearGradient>
+        <radialGradient id="petalViolet" cx="32%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="38%" stop-color="#e3a8ff" stop-opacity="0.78" />
+          <stop offset="76%" stop-color="#a938e8" stop-opacity="0.68" />
+          <stop offset="100%" stop-color="#6b16a6" stop-opacity="0.82" />
+        </radialGradient>
+        <radialGradient id="petalLavender" cx="45%" cy="40%" r="68%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+          <stop offset="52%" stop-color="#d594fa" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#8724c7" stop-opacity="0.76" />
+        </radialGradient>
+        <radialGradient id="stamenGold" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8b8" />
+          <stop offset="55%" stop-color="#ffbe2e" />
+          <stop offset="100%" stop-color="#d96b00" />
+        </radialGradient>
+        <linearGradient id="lightRay" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
 
-    <div class="content-area">
-        <div class="left-pane">
-            <div class="question-box" id="question-text">
-                Loading Question...
-            </div>
-            
-            <div class="options-container" id="options-box">
-                <!-- Dynamic Options render here -->
-            </div>
+      <rect width="1600" height="900" fill="var(--bg-base)" />
+      <path d="M -40 105 C 340 80, 620 220, 860 440 C 1100 660, 1340 745, 1650 740 L 1650 930 L -40 930 Z" fill="url(#purpleWaveSoft)" />
+      <path d="M -40 285 C 310 265, 590 365, 850 535 C 1110 705, 1360 775, 1650 770 L 1650 930 L -40 930 Z" fill="url(#purpleWaveMid)" />
+      <path d="M -40 430 C 320 415, 620 495, 895 625 C 1165 752, 1390 800, 1650 795 L 1650 930 L -40 930 Z" fill="url(#purpleWaveMain)" />
+
+      <polygon points="120,0 320,0 980,900 700,900" fill="url(#lightRay)" />
+      <polygon points="480,0 640,0 1320,900 1090,900" fill="url(#lightRay)" />
+
+      <g stroke="#6c1c9e" stroke-linecap="round" fill="none" opacity="0.65">
+        <path d="M 1340 280 C 1320 460, 1410 640, 1545 840" stroke-width="5" />
+        <path d="M 1015 585 C 1035 710, 1085 815, 1135 910" stroke-width="4" />
+        <path d="M 1295 360 C 1220 430, 1185 520, 1190 610" stroke-width="2.5" />
+        <path d="M 1380 490 C 1465 540, 1525 630, 1555 725" stroke-width="2.5" />
+        <path d="M 135 560 C 90 675, 115 795, 175 890" stroke-width="2.2" opacity="0.42" />
+      </g>
+
+      <g transform="translate(1310, 235) rotate(-14)">
+        <g stroke="#7c22b8" stroke-width="1.3" stroke-opacity="0.55">
+          <path d="M 0 0 C -45 -95, -28 -205, 0 -245 C 28 -205, 45 -95, 0 0 Z" fill="url(#petalViolet)" transform="rotate(0)" />
+          <path d="M 0 0 C -48 -92, -30 -198, 0 -238 C 30 -198, 48 -92, 0 0 Z" fill="url(#petalLavender)" transform="rotate(42)" />
+          <path d="M 0 0 C -46 -96, -26 -202, 0 -240 C 26 -202, 46 -96, 0 0 Z" fill="url(#petalViolet)" transform="rotate(84)" />
+          <path d="M 0 0 C -44 -90, -25 -192, 0 -230 C 25 -192, 44 -90, 0 0 Z" fill="url(#petalLavender)" transform="rotate(128)" />
+          <path d="M 0 0 C -46 -94, -28 -196, 0 -235 C 28 -196, 46 -94, 0 0 Z" fill="url(#petalViolet)" transform="rotate(174)" />
+          <path d="M 0 0 C -50 -98, -32 -208, 0 -248 C 32 -208, 50 -98, 0 0 Z" fill="url(#petalLavender)" transform="rotate(220)" />
+          <path d="M 0 0 C -52 -102, -34 -215, 0 -255 C 34 -215, 52 -102, 0 0 Z" fill="url(#petalViolet)" transform="rotate(266)" />
+          <path d="M 0 0 C -48 -95, -28 -202, 0 -242 C 28 -202, 48 -95, 0 0 Z" fill="url(#petalLavender)" transform="rotate(312)" />
+        </g>
+        <g stroke="#fff3a8" stroke-width="1.6" opacity="0.92">
+          <line x1="0" y1="0" x2="-48" y2="-32" />
+          <line x1="0" y1="0" x2="-62" y2="-8" />
+          <line x1="0" y1="0" x2="-55" y2="18" />
+          <line x1="0" y1="0" x2="-35" y2="42" />
+          <line x1="0" y1="0" x2="-12" y2="-54" />
+          <line x1="0" y1="0" x2="26" y2="-45" />
+          <line x1="0" y1="0" x2="44" y2="-16" />
+        </g>
+        <circle cx="-48" cy="-32" r="4.2" fill="url(#stamenGold)" />
+        <circle cx="-62" cy="-8" r="4.8" fill="url(#stamenGold)" />
+        <circle cx="-55" cy="18" r="4.2" fill="url(#stamenGold)" />
+        <circle cx="-35" cy="42" r="4.5" fill="url(#stamenGold)" />
+        <circle cx="-12" cy="-54" r="4" fill="url(#stamenGold)" />
+        <circle cx="26" cy="-45" r="3.8" fill="url(#stamenGold)" />
+        <circle cx="44" cy="-16" r="4" fill="url(#stamenGold)" />
+        <circle cx="0" cy="0" r="14" fill="#69159e" opacity="0.78" />
+      </g>
+
+      <g transform="translate(975, 560) rotate(18)">
+        <g stroke="#7820b2" stroke-width="1.2" stroke-opacity="0.52">
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalViolet)" transform="rotate(10)" />
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalLavender)" transform="rotate(55)" />
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalViolet)" transform="rotate(100)" />
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalLavender)" transform="rotate(148)" />
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalViolet)" transform="rotate(196)" />
+          <path d="M 0 0 C -46 -90, -28 -195, 0 -232 C 28 -195, 46 -90, 0 0 Z" fill="url(#petalLavender)" transform="rotate(244)" />
+          <path d="M 0 0 C -48 -92, -30 -200, 0 -238 C 30 -200, 48 -92, 0 0 Z" fill="url(#petalViolet)" transform="rotate(292)" />
+          <path d="M 0 0 C -44 -85, -26 -185, 0 -220 C 26 -185, 44 -85, 0 0 Z" fill="url(#petalLavender)" transform="rotate(334)" />
+        </g>
+        <circle cx="-42" cy="-28" r="4" fill="url(#stamenGold)" />
+        <circle cx="-54" cy="6" r="4.5" fill="url(#stamenGold)" />
+        <circle cx="-36" cy="34" r="4" fill="url(#stamenGold)" />
+        <circle cx="-14" cy="-46" r="3.8" fill="url(#stamenGold)" />
+        <circle cx="24" cy="-36" r="3.8" fill="url(#stamenGold)" />
+        <circle cx="0" cy="0" r="12" fill="#6b18a3" opacity="0.78" />
+      </g>
+
+      <g transform="translate(1375, 695) rotate(-25) scale(0.88)">
+        <g stroke="#7820b2" stroke-width="1.2" stroke-opacity="0.52">
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalViolet)" transform="rotate(0)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalLavender)" transform="rotate(51)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalViolet)" transform="rotate(102)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalLavender)" transform="rotate(154)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalViolet)" transform="rotate(205)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalLavender)" transform="rotate(257)" />
+          <path d="M 0 0 C -42 -80, -25 -175, 0 -210 C 25 -175, 42 -80, 0 0 Z" fill="url(#petalViolet)" transform="rotate(308)" />
+        </g>
+        <circle cx="-36" cy="-22" r="4" fill="url(#stamenGold)" />
+        <circle cx="-46" cy="10" r="4.2" fill="url(#stamenGold)" />
+        <circle cx="-24" cy="36" r="3.8" fill="url(#stamenGold)" />
+        <circle cx="0" cy="0" r="11" fill="#6b18a3" opacity="0.75" />
+      </g>
+    </svg>
+  </div>
+
+  <canvas id="flower-wind-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage-wrapper">
+    <section class="outer-glass-frame" aria-label="Section {{ section_id }} Quiz">
+      <header class="top-section-bar">
+        <div class="section-header-row">
+          <h1 class="section-title" id="section-title-text">SECTION {{ section_id }}</h1>
+          <span class="q-counter-badge" id="q-number-title">Question 1</span>
         </div>
+        <div class="timer-track" role="progressbar" aria-label="10 Second Section Timer" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" id="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </header>
 
-        <div class="table-pane" id="table-view">
+      <div class="workspace-grid">
+        <div class="content-area">
+          <div class="left-column">
+            <div class="question-glass-box" id="question-text">
+              Loading Question...
+            </div>
+
+            <div class="options-stack" id="options-box" role="group" aria-label="Answer Options">
+              <!-- Dynamic Options render here -->
+            </div>
+          </div>
+
+          <div class="table-pane" id="table-view">
             <!-- Dynamic Side-by-side Table / Column Render -->
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <div class="stats-box">
-            <div class="stat-row"><span>A</span><span class="stat-val" id="stat-a">0</span></div>
-            <div class="stat-row"><span>R</span><span class="stat-val" id="stat-r">0</span></div>
-            <div class="stat-row"><span>W</span><span class="stat-val" id="stat-w">0</span></div>
-            <div class="stat-row"><span>N</span><span class="stat-val" id="stat-n">0</span></div>
+          </div>
         </div>
 
-        <button class="action-btn done" onclick="finishQuiz()">DONE</button>
-        <button class="action-btn nav" onclick="prevQuestion()">PRV</button>
-        <button class="action-btn nav" onclick="nextQuestion()">NXT</button>
-    </div>
-</div>
+        <aside class="right-column" aria-label="Navigation and Status Controls">
+          <div class="status-stack-card" role="group" aria-label="Status Indicators A R W N">
+            <div class="status-segment seg-a" title="Attempted"><span>A</span><span class="stat-val" id="stat-a">0</span></div>
+            <div class="status-segment seg-r" title="Right"><span>R</span><span class="stat-val" id="stat-r">0</span></div>
+            <div class="status-segment seg-w" title="Wrong"><span>W</span><span class="stat-val" id="stat-w">0</span></div>
+            <div class="status-segment seg-n" title="Not Attempted"><span>N</span><span class="stat-val" id="stat-n">0</span></div>
+          </div>
 
-<script>
-    // Parse JSON safely from HTML container
+          <div class="nav-arrows-row">
+            <button type="button" class="circle-glass-btn" id="prev-btn" onclick="prevQuestion()" aria-label="Previous Question" title="Previous">
+              <svg viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="11 6 5 12 11 18"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="circle-glass-btn" id="next-btn" onclick="nextQuestion()" aria-label="Next Question" title="Next">
+              <svg viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="complete-glass-btn" id="complete-btn" onclick="finishQuiz()">DONE</button>
+        </aside>
+      </div>
+    </section>
+
+    <div class="bottom-controls-bar">
+      <button
+        type="button"
+        class="theme-pill-switch"
+        id="theme-toggle-btn"
+        role="switch"
+        aria-checked="false"
+        aria-label="Toggle Day Mode and Night Mode"
+        title="Switch between Day Mode and Night Mode"
+      >
+        <span class="theme-switch-thumb" aria-hidden="true"></span>
+        <span class="theme-switch-label label-day">DAY</span>
+        <span class="theme-switch-label label-night">NIGHT</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="water-ripple-layer" id="water-ripple-layer" aria-hidden="true"></div>
+
+  <script>
+    // =========================================================================
+    // QUIZ LOGIC (PRESERVED FROM ORIGINAL TEMPLATE)
+    // =========================================================================
     const questions = JSON.parse(document.getElementById('questions-data').textContent);
     const sectionId = "{{ section_id }}";
     let currentIndex = 0;
     let userAnswers = {};
 
     function renderQuestion() {
-        if (!questions || questions.length === 0) {
-            document.getElementById('question-text').innerText = "No questions found in this section.";
-            return;
-        }
-
-        const q = questions[currentIndex];
-        document.getElementById('q-number-title').innerText = `Question ${currentIndex + 1} / ${questions.length}`;
-        document.getElementById('question-text').innerText = q.question;
-
-        const optsContainer = document.getElementById('options-box');
-        optsContainer.innerHTML = '';
-
-        Object.keys(q.options).forEach(key => {
-            const btn = document.createElement('div');
-            btn.className = 'option-btn';
-            btn.innerHTML = `<div class="radio-dot"></div> <div><strong>${key}.</strong> ${q.options[key]}</div>`;
-
-            if (userAnswers[currentIndex]) {
-                const selected = userAnswers[currentIndex];
-                if (key === q.answer) {
-                    btn.classList.add('correct');
-                }
-                if (key === selected && selected !== q.answer) {
-                    btn.classList.add('wrong');
-                }
-            } else {
-                btn.onclick = () => handleAnswer(key);
-            }
-
-            optsContainer.appendChild(btn);
-        });
-
-        const tablePane = document.getElementById('table-view');
-        if (q.table && q.table.trim() !== "") {
-            tablePane.style.display = 'block';
-            tablePane.innerHTML = q.table;
-        } else {
-            tablePane.style.display = 'none';
-        }
-
+      if (!questions || questions.length === 0) {
+        document.getElementById('question-text').innerText = "No questions found in this section.";
         updateCounters();
+        return;
+      }
+
+      const q = questions[currentIndex];
+      document.getElementById('q-number-title').innerText = `Question ${currentIndex + 1} / ${questions.length}`;
+      document.getElementById('question-text').innerText = q.question;
+
+      const optsContainer = document.getElementById('options-box');
+      optsContainer.innerHTML = '';
+
+      Object.keys(q.options).forEach(key => {
+        const btn = document.createElement('div');
+        btn.className = 'option-pill-bar';
+        btn.setAttribute('tabindex', '0');
+        btn.setAttribute('role', 'button');
+        btn.innerHTML = `<div class="radio-dot"></div> <div><strong>${key}.</strong> ${q.options[key]}</div>`;
+
+        if (userAnswers[currentIndex]) {
+          const selected = userAnswers[currentIndex];
+          if (key === q.answer) {
+            btn.classList.add('correct');
+          }
+          if (key === selected && selected !== q.answer) {
+            btn.classList.add('wrong');
+          }
+        } else {
+          const selectHandler = () => handleAnswer(key);
+          btn.onclick = selectHandler;
+          btn.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectHandler();
+            }
+          };
+        }
+
+        optsContainer.appendChild(btn);
+      });
+
+      const tablePane = document.getElementById('table-view');
+      if (q.table && q.table.trim() !== "") {
+        tablePane.style.display = 'block';
+        tablePane.innerHTML = q.table;
+      } else {
+        tablePane.style.display = 'none';
+      }
+
+      updateCounters();
     }
 
     function handleAnswer(selectedKey) {
-        if (userAnswers[currentIndex]) return;
-        userAnswers[currentIndex] = selectedKey;
-        renderQuestion();
+      if (userAnswers[currentIndex]) return;
+      userAnswers[currentIndex] = selectedKey;
+      renderQuestion();
     }
 
     function updateCounters() {
-        let attempted = 0;
-        let right = 0;
-        let wrong = 0;
+      let attempted = 0;
+      let right = 0;
+      let wrong = 0;
 
-        Object.keys(userAnswers).forEach(idx => {
-            attempted++;
-            if (userAnswers[idx] === questions[idx].answer) {
-                right++;
-            } else {
-                wrong++;
-            }
-        });
+      Object.keys(userAnswers).forEach(idx => {
+        attempted++;
+        if (userAnswers[idx] === questions[idx].answer) {
+          right++;
+        } else {
+          wrong++;
+        }
+      });
 
-        const total = questions.length;
-        const notAttempted = total - attempted;
+      const total = questions ? questions.length : 0;
+      const notAttempted = total - attempted;
 
-        document.getElementById('stat-a').innerText = attempted;
-        document.getElementById('stat-r').innerText = right;
-        document.getElementById('stat-w').innerText = wrong;
-        document.getElementById('stat-n').innerText = notAttempted;
+      document.getElementById('stat-a').innerText = attempted;
+      document.getElementById('stat-r').innerText = right;
+      document.getElementById('stat-w').innerText = wrong;
+      document.getElementById('stat-n').innerText = notAttempted;
     }
 
     function prevQuestion() {
-        if (currentIndex > 0) {
-            currentIndex--;
-            renderQuestion();
-        }
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+        resetSectionTimer();
+      }
     }
 
     function nextQuestion() {
-        if (currentIndex < questions.length - 1) {
-            currentIndex++;
-            renderQuestion();
-        }
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        resetSectionTimer();
+      }
     }
 
     function finishQuiz() {
-        const total = questions.length;
-        const attempted = Object.keys(userAnswers).length;
-        const progressPct = Math.round((attempted / total) * 100);
-        const isCompleted = attempted === total;
+      const total = questions.length;
+      const attempted = Object.keys(userAnswers).length;
+      const progressPct = total > 0 ? Math.round((attempted / total) * 100) : 0;
+      const isCompleted = total > 0 && attempted === total;
 
-        fetch('/api/submit_quiz', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                section_id: sectionId,
-                progress: progressPct,
-                completed: isCompleted
-            })
-        }).then(() => {
-            window.location.href = '/dashboard';
-        });
+      fetch('/api/submit_quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          section_id: sectionId,
+          progress: progressPct,
+          completed: isCompleted
+        })
+      }).then(() => {
+        window.location.href = '/dashboard';
+      });
     }
 
-    renderQuestion();
-</script>
+    // =========================================================================
+    // FLORAL GLASSMORPHISM UI EFFECTS (AUDIO, RIPPLE, TIMER, WIND FLOWERS, THEME)
+    // =========================================================================
+    const LiquidAudioEngine = (() => {
+      let audioCtx = null;
+      let masterCompressor = null;
 
+      function ensureContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterCompressor = audioCtx.createDynamicsCompressor();
+          masterCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+          masterCompressor.knee.setValueAtTime(14, audioCtx.currentTime);
+          masterCompressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+          masterCompressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
+          masterCompressor.release.setValueAtTime(0.14, audioCtx.currentTime);
+          masterCompressor.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playLiquidDropPop() {
+        try {
+          ensureContext();
+          const now = audioCtx.currentTime;
+          const pitchJitter = 0.94 + Math.random() * 0.14;
+
+          const dropOsc = audioCtx.createOscillator();
+          const dropGain = audioCtx.createGain();
+          dropOsc.type = 'sine';
+          dropOsc.frequency.setValueAtTime(310 * pitchJitter, now);
+          dropOsc.frequency.exponentialRampToValueAtTime(1180 * pitchJitter, now + 0.085);
+          dropOsc.frequency.exponentialRampToValueAtTime(760 * pitchJitter, now + 0.17);
+
+          dropGain.gain.setValueAtTime(0.001, now);
+          dropGain.gain.linearRampToValueAtTime(1.0, now + 0.012);
+          dropGain.gain.exponentialRampToValueAtTime(0.38, now + 0.075);
+          dropGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
+
+          dropOsc.connect(dropGain);
+          dropGain.connect(masterCompressor);
+          dropOsc.start(now);
+          dropOsc.stop(now + 0.22);
+
+          const popOsc = audioCtx.createOscillator();
+          const popGain = audioCtx.createGain();
+          popOsc.type = 'triangle';
+          popOsc.frequency.setValueAtTime(620 * pitchJitter, now);
+          popOsc.frequency.exponentialRampToValueAtTime(1950 * pitchJitter, now + 0.055);
+
+          popGain.gain.setValueAtTime(0.001, now);
+          popGain.gain.linearRampToValueAtTime(0.75, now + 0.006);
+          popGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+
+          popOsc.connect(popGain);
+          popGain.connect(masterCompressor);
+          popOsc.start(now);
+          popOsc.stop(now + 0.10);
+        } catch (err) {
+          // Ignore if audio context is unavailable
+        }
+      }
+
+      return { playLiquidDropPop };
+    })();
+
+    const rippleLayer = document.getElementById('water-ripple-layer');
+
+    function spawnWaterDropWave(x, y) {
+      const wave = document.createElement('div');
+      wave.className = 'water-drop-wave';
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      rippleLayer.appendChild(wave);
+      wave.addEventListener('animationend', () => wave.remove());
+    }
+
+    window.addEventListener('pointerdown', (event) => {
+      spawnWaterDropWave(event.clientX, event.clientY);
+      LiquidAudioEngine.playLiquidDropPop();
+    }, { passive: true });
+
+    const timerFill = document.getElementById('timer-fill');
+    const timerTrack = document.getElementById('timer-track');
+    const TIMER_DURATION_MS = 10000;
+    let timerStartTimestamp = null;
+
+    function resetSectionTimer() {
+      timerStartTimestamp = performance.now();
+      timerFill.style.width = '100%';
+    }
+
+    function updateSectionTimer(now) {
+      if (!timerStartTimestamp) timerStartTimestamp = now;
+      const elapsed = now - timerStartTimestamp;
+      const remainingRatio = Math.max(0, 1 - elapsed / TIMER_DURATION_MS);
+      timerFill.style.width = `${(remainingRatio * 100).toFixed(3)}%`;
+      timerTrack.setAttribute('aria-valuenow', (remainingRatio * 10).toFixed(1));
+      if (remainingRatio <= 0) timerStartTimestamp = now;
+      requestAnimationFrame(updateSectionTimer);
+    }
+
+    const flowerCanvas = document.getElementById('flower-wind-canvas');
+    const ctx = flowerCanvas.getContext('2d');
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+
+    function resizeFlowerCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = window.innerWidth;
+      canvasHeight = window.innerHeight;
+      flowerCanvas.width = Math.floor(canvasWidth * dpr);
+      flowerCanvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeFlowerCanvas);
+    resizeFlowerCanvas();
+
+    class WindPurpleFlower {
+      constructor(initialSpread = false) {
+        this.reset(initialSpread);
+      }
+
+      reset(initialSpread = false) {
+        if (initialSpread) {
+          this.x = Math.random() * (canvasWidth + 160);
+          this.y = Math.random() * canvasHeight;
+        } else if (Math.random() < 0.72) {
+          this.x = canvasWidth + 20 + Math.random() * 140;
+          this.y = Math.random() * (canvasHeight * 0.88);
+        } else {
+          this.x = canvasWidth * (0.35 + Math.random() * 0.75);
+          this.y = -25 - Math.random() * 60;
+        }
+
+        this.radius = 5 + Math.random() * 8.5;
+        this.petalCount = Math.random() < 0.65 ? 5 : 6;
+        this.vx = -(0.55 + Math.random() * 0.95);
+        this.vy = 0.25 + Math.random() * 0.55;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.024;
+        this.swayPhase = Math.random() * Math.PI * 2;
+        this.swaySpeed = 0.015 + Math.random() * 0.02;
+        this.swayAmp = 0.35 + Math.random() * 0.55;
+
+        const palettes = [
+          { petal: 'rgba(186, 72, 245, 0.78)', inner: 'rgba(236, 178, 255, 0.92)', core: '#ffe066' },
+          { petal: 'rgba(162, 48, 232, 0.74)', inner: 'rgba(222, 146, 255, 0.90)', core: '#ffd43b' },
+          { petal: 'rgba(204, 108, 252, 0.80)', inner: 'rgba(248, 214, 255, 0.95)', core: '#fff3bf' },
+          { petal: 'rgba(142, 36, 212, 0.72)', inner: 'rgba(210, 132, 250, 0.88)', core: '#fcc419' }
+        ];
+        this.colors = palettes[Math.floor(Math.random() * palettes.length)];
+      }
+
+      update(globalWindGust) {
+        this.swayPhase += this.swaySpeed;
+        this.angle += this.spin;
+        this.x += this.vx - globalWindGust * 0.45;
+        this.y += this.vy + Math.sin(this.swayPhase) * this.swayAmp;
+
+        if (this.x < -36 || this.y > canvasHeight + 36) {
+          this.reset(false);
+        }
+      }
+
+      draw(context) {
+        context.save();
+        context.translate(this.x, this.y);
+        context.rotate(this.angle);
+        context.shadowColor = 'rgba(182, 68, 255, 0.38)';
+        context.shadowBlur = 7;
+
+        const step = (Math.PI * 2) / this.petalCount;
+        const petalDist = this.radius * 0.54;
+        const petalR = this.radius * 0.52;
+
+        for (let i = 0; i < this.petalCount; i++) {
+          const theta = i * step;
+          const px = Math.cos(theta) * petalDist;
+          const py = Math.sin(theta) * petalDist;
+
+          context.beginPath();
+          context.arc(px, py, petalR, 0, Math.PI * 2);
+          context.fillStyle = this.colors.petal;
+          context.fill();
+
+          context.beginPath();
+          context.arc(px - petalR * 0.18, py - petalR * 0.18, petalR * 0.58, 0, Math.PI * 2);
+          context.fillStyle = this.colors.inner;
+          context.fill();
+        }
+
+        context.shadowBlur = 0;
+        context.beginPath();
+        context.arc(0, 0, this.radius * 0.24, 0, Math.PI * 2);
+        context.fillStyle = this.colors.core;
+        context.fill();
+        context.restore();
+      }
+    }
+
+    const floatingFlowers = Array.from({ length: 34 }, () => new WindPurpleFlower(true));
+    let windClock = 0;
+
+    function animateWindFlowers() {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      windClock += 0.012;
+      const globalWindGust = 0.28 + Math.sin(windClock) * 0.18;
+
+      for (let i = 0; i < floatingFlowers.length; i++) {
+        floatingFlowers[i].update(globalWindGust);
+        floatingFlowers[i].draw(ctx);
+      }
+
+      requestAnimationFrame(animateWindFlowers);
+    }
+
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      themeToggleBtn.setAttribute('aria-checked', String(isDark));
+    });
+
+    renderQuestion();
+    resetSectionTimer();
+    requestAnimationFrame(updateSectionTimer);
+    requestAnimationFrame(animateWindFlowers);
+  </script>
 </body>
 </html>
